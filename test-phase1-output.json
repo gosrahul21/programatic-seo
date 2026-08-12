@@ -1,0 +1,209 @@
+{
+  "url": "https://postiz.com",
+  "projectId": "test_project_123",
+  "extraction": {
+    "durationMs": 34887,
+    "competitorId": "comp_1786480831735",
+    "title": "Postiz: The All-in-One agentic social media scheduling tool",
+    "contentExtractedLength": 5000
+  },
+  "analysis": {
+    "durationMs": 10056,
+    "analysisId": "analysis_1786480866622",
+    "inputPrompt": "You are a content intelligence analyst.\n\nAnalyze the competitor article provided below.\n\nYour job is NOT to rewrite the article.\n\nExtract the underlying content structure and information.\n\nIdentify:\n\n1. Main topic\n2. Primary search intent\n3. Secondary search intents\n4. Target audience\n5. Main entities mentioned\n6. Important concepts\n7. Main questions answered\n8. Article structure\n9. Headings and subheadings\n10. Key claims\n11. Statistics and factual claims\n12. Products/services mentioned\n13. Examples used\n14. Strengths of the article\n15. Weaknesses of the article\n16. Missing information\n17. Topics that deserve deeper coverage\n18. Possible related subtopics\n19. Possible business-relevant sub-niches\n\nDo not copy sentences from the article.\n\nCOMPETITOR ARTICLE:\n\nRun your social media on autopilot with AI agentsPlan, generate, and schedule posts automatically to 30+ social media networks — then review and edit everything in a visual calendar.\nUse any agent: OpenClaw / Hermes / Claude / ChatGPT / Codex / CursorStart a 7-day trial for $0I need agentic schedulingI need normal schedulingTrusted by customers all over the worldx2Boost in engagement rateLisa Andersx4Increase in trafficCindy Goodman+15%FollowersLarry Williams+50%Increase in followersPaula Wright+3kSaved per monthGilbert Ward+20%FollowersSherry Porter+10%Grew followingRaymond Harrisonx2Boost in engagement rateLisa Andersx4Increase in trafficCindy Goodman+15%FollowersLarry Williams+50%Increase in followersPaula Wright+3kSaved per monthGilbert Ward+20%FollowersSherry Porter+10%Grew followingRaymond Harrison+3kFollowersFrank Grant2kSaved per monthBernice Wilson+10%Increase in impressionsJoel Johnson+15%Increase in engagementJason Smith2xBoost in engagement rateSherry Porter3xIncrease in trafficBetty McGee3kSaved per monthJonathan Turner+3kFollowersFrank Grant2kSaved per monthBernice Wilson+10%Increase in impressionsJoel Johnson+15%Increase in engagementJason Smith2xBoost in engagement rateSherry Porter3xIncrease in trafficBetty McGee3kSaved per monthJonathan TurnerWho is Postiz for?AgenticPrompt Postiz from Claude, ChatGPT, Codex, or OpenClaw — they drive Postiz through our CLI and MCP server to draft and schedule your posts.DevelopersBuild your own posting app on top of Postiz — OAuth2, SDK, and public API let your users connect once and publish everywhere.Automation TeamsWire social media automation into n8n or Make.com and let your workflows draft, approve, and publish across every channel.See Postiz in ActionWatch how Postiz can transform your social media workflowPower Your Content\nwith AI and AutomationVia ChatGPTGenerate and refine social media posts using ChatGPT with simple prompts.Via OpenClawAutomate content creation and scheduling through Telegram with simple workflows.Via Claude CodeCreate and schedule posts directly from your terminal using Claude Code.Automate everythingPostiz helps you automate your social media marketing using a Public API, n8n, Make.com or Zapier.All the tools required \n for social media \n growth in one placeplanningSeamless schedulingSchedule, analyze, and engage with your audience. Cross post your social media posts into multiple channels.artificial intelligenceAI Content assistantImprove your content creation process with Ai Agent that performs all tasks for you.AI ImageDesign it with AIUse a Canva-like tool to create stunning visuals for your social media posts and generate pictures with AI.organizingTeamwork organizationManage your social media channels with ease. Collaborate with your team and delegate tasks.plugsAuto actionsPostiz will auto-post, auto-like, auto-comment once you reach a specific milestone So you can get the maximum engagement for your contentanalyticsComprehensive analyticsLearn from your data and improve your social media strategy. Track your performance and optimize your content.Wide list of trending social media channelsHarness the power of various social media channels seamlessly integrated into the platform for enhanced workflow efficiency.Ready to get started?Elevate your social media planning and achieve new heights of efficiency and effectiveness with Postiz.Wall of loveIt only takes 10 minutes to set up your X scheduling automation.\n\nn8n + Postiz =🔥Never miss a day of posting again:\n\n→ Easy to get started\n→ Tutorial video included\n→ Automated content creation\n→ Multi-platform publishing\n→ Self-hosted (no monthly fees)\n→ Open-source (customize everything)\n\nGet this free step-by-step guide now.\nLike + Comment \"GET\" and I will send it.\n\n(must be following so I can DM you)\nBartolomeo🌟 Exciting news! 🚀 I've just started using Postiz, a fantastic new tool for scheduling my social media content!\n\nWhy did I choose Postiz? The ability to self-host it means significant savings for me! 💰\n\n🧵 Learn more about PostizMichael HoffmannSocial media scheduling tool with AI  Tom Dörr\"Postiz is fantastic! It makes social media management so easy. The AI tools for content creation and scheduling are a huge time-saver. I love the built-in design features and how simple it is to manage everything in one place. Highly recommend for anyone looking to streamline their social media tasks!\"jacob s.Postiz changed how we manage our social media presence by aggregating our platforms into one effective tool. Post scheduling, and AI post ideation are two of the many features that come with Postiz, and have made our management of social media simple and effective! Highly recommendMaria Camila A.This is a user-friendly interface and reasonable price plans are available, especially for small business and individual usersMuhammad N.nice and simple to UI and awsome interfaceAadarsh K.As a privacy-first company we appreciate being able to self-host Postiz!  It brings all the cor\n",
+    "outputData": {
+      "main_topic": "Social media management automation using AI agents",
+      "primary_search_intent": "Informational - Understand how AI agents can automate social media tasks and what tools are available.",
+      "secondary_search_intents": [
+        "Transactional - Explore and potentially sign up for the Postiz tool.",
+        "Comparison - Implicitly compare Postiz against other social media management tools.",
+        "Benefit-oriented - Understand the advantages and results of using AI for social media."
+      ],
+      "target_audience": [
+        "Social media managers",
+        "Marketers",
+        "Business owners",
+        "Developers",
+        "Automation teams",
+        "Individuals looking to streamline social media tasks"
+      ],
+      "entities": [
+        "Postiz",
+        "ChatGPT",
+        "Claude",
+        "Codex",
+        "OpenClaw",
+        "Hermes",
+        "Cursor",
+        "Canva",
+        "n8n",
+        "Make.com",
+        "Zapier",
+        "Telegram",
+        "X (formerly Twitter)"
+      ],
+      "concepts": [
+        "AI agents",
+        "Social media automation",
+        "Content generation",
+        "Post scheduling",
+        "Engagement rate",
+        "Traffic increase",
+        "Follower growth",
+        "Content optimization",
+        "Visual content creation",
+        "Team collaboration",
+        "Analytics",
+        "Public API",
+        "SDK",
+        "OAuth2",
+        "CLI",
+        "MCP server",
+        "Self-hosting",
+        "Open-source"
+      ],
+      "questions_answered": [
+        "What is Postiz?",
+        "How can AI agents be used for social media management?",
+        "What features does Postiz offer (scheduling, content generation, analytics, etc.)?",
+        "Who is Postiz designed for (developers, automation teams, etc.)?",
+        "What AI models can be integrated with Postiz?",
+        "What are the benefits of using Postiz (e.g., increased engagement, time savings)?",
+        "Can Postiz be self-hosted?",
+        "How does Postiz integrate with other automation tools like n8n and Make.com?"
+      ],
+      "structure": [
+        "Hero section with value proposition and CTA",
+        "Social proof/testimonials (boosts, quotes)",
+        "Target audience breakdown",
+        "Product features breakdown (Power Your Content, All the tools required, etc.)",
+        "Specific feature highlights (planning, AI, image, organizing, plugs, analytics)",
+        "Integration capabilities (social channels, automation tools)",
+        "Call to action",
+        "Wall of love/more testimonials",
+        "Specific integration guides/offers (n8n + Postiz)",
+        "Additional testimonials/user experiences"
+      ],
+      "headings_and_subheadings": [
+        "Run your social media on autopilot with AI agents",
+        "Trusted by customers all over the world",
+        "Who is Postiz for?",
+        "See Postiz in Action",
+        "Power Your Content with AI and Automation",
+        "Automate everything",
+        "All the tools required for social media growth in one place",
+        "planning",
+        "artificial intelligence",
+        "AI Image",
+        "organizing",
+        "plugs",
+        "analytics",
+        "Ready to get started?",
+        "Wall of love",
+        "n8n + Postiz =",
+        "Never miss a day of posting again:",
+        "Get this free step-by-step guide now."
+      ],
+      "key_claims": [
+        "Postiz enables running social media on autopilot using AI agents.",
+        "It can plan, generate, and schedule posts automatically to 30+ social media networks.",
+        "Postiz integrates with various AI agents like ChatGPT, Claude, and Codex.",
+        "The tool leads to significant boosts in engagement rate, traffic, and follower growth.",
+        "It offers a comprehensive suite of tools for social media growth in one place.",
+        "Postiz can be self-hosted, offering cost savings and privacy benefits.",
+        "It integrates with popular automation platforms like n8n and Make.com.",
+        "The platform includes AI-powered content creation and design tools."
+      ],
+      "statistics": [
+        "+2x Boost in engagement rate",
+        "+4x Increase in traffic",
+        "+15% Followers",
+        "+50% Increase in followers",
+        "+3k Saved per month",
+        "+20% Followers",
+        "+10% Grew following",
+        "+3k Followers",
+        "2k Saved per month",
+        "+10% Increase in impressions",
+        "+15% Increase in engagement",
+        "2x Boost in engagement rate",
+        "3x Increase in traffic",
+        "3k Saved per month",
+        "Postiz can schedule to 30+ social media networks."
+      ],
+      "products": [
+        "Postiz"
+      ],
+      "examples": [
+        "Lisa Anders: x2 Boost in engagement rate",
+        "Cindy Goodman: x4 Increase in traffic",
+        "Larry Williams: +15% Followers",
+        "Paula Wright: +50% Increase in followers",
+        "Gilbert Ward: +3k Saved per month",
+        "Sherry Porter: +20% Followers",
+        "Raymond Harrison: +10% Grew following",
+        "Example of integration: n8n + Postiz",
+        "User testimonials describe ease of use, time savings, and AI capabilities."
+      ],
+      "strengths": [
+        "Strong emphasis on AI automation for content creation and scheduling.",
+        "Wide range of supported AI agents (ChatGPT, Claude, etc.).",
+        "Integration with popular automation tools (n8n, Make.com, Zapier).",
+        "Clear benefits highlighted with specific statistics (engagement, traffic, followers).",
+        "Option for self-hosting, appealing to privacy-conscious users and those seeking cost savings.",
+        "Comprehensive feature set covering planning, AI content, design, organization, and analytics.",
+        "Visual calendar for review and editing.",
+        "Positive social proof and testimonials.",
+        "Clear target audience segmentation (developers, automation teams).",
+        "Open-source potential mentioned for developers."
+      ],
+      "weaknesses": [
+        "Some statistics are repeated or seem to be presented in a dense, difficult-to-read format.",
+        "The article could be more specific about the 'autopilot' claims and the level of human oversight required.",
+        "Limited detail on the 'Auto actions' like auto-like/comment beyond mentioning them.",
+        "The exact functionality of 'AI Agents' driving Postiz via CLI/MCP server could be clearer for a non-technical audience.",
+        "No pricing information is immediately visible, only a trial offer.",
+        "The distinction between 'agentic scheduling' and 'normal scheduling' could be explained further."
+      ],
+      "missing_information": [
+        "Specific pricing plans.",
+        "Detailed explanation of how AI agents 'drive' Postiz (CLI/MCP server).",
+        "More in-depth explanation of the difference between 'agentic scheduling' and 'normal scheduling'.",
+        "Specific examples of workflows for different target audiences (e.g., a developer workflow, an automation team workflow).",
+        "Details on the 'auto-like' and 'auto-comment' features.",
+        "Information on the limitations or potential downsides of using AI for social media."
+      ],
+      "deep_dive_opportunities": [
+        "The technical architecture of how AI agents interact with Postiz via CLI/MCP server.",
+        "Detailed case studies demonstrating ROI with Postiz for different business sizes.",
+        "Comparison of Postiz's AI content generation capabilities against other AI writing tools.",
+        "The security implications and benefits of the self-hosted option.",
+        "Best practices for setting up and optimizing AI agents for social media tasks."
+      ],
+      "related_subtopics": [
+        "AI in marketing",
+        "Social media marketing automation",
+        "Content marketing strategies",
+        "Social media analytics tools",
+        "Workflow automation platforms",
+        "API integrations for marketing",
+        "Open-source social media tools"
+      ],
+      "business_relevant_subniches": [
+        "SaaS for social media management",
+        "AI-powered marketing tools",
+        "Developer tools for social media integration",
+        "Self-hosted marketing software",
+        "No-code/low-code automation for marketers"
+      ]
+    },
+    "metrics": {
+      "inputTokenCount": 1422,
+      "outputTokenCount": 1932,
+      "estimatedCost": 0.00068625,
+      "latencyMs": 10052,
+      "retryCount": 0
+    }
+  },
+  "error": null
+}

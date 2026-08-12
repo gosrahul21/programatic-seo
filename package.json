@@ -1,0 +1,42 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/scripts/bloglistrun.ts",
+    "dev:api": "tsx src/api/server.ts",
+    "diff-detector": "tsx src/scripts/diffDetector.ts",
+    "sanity-seed": "tsx src/scripts/sanitySeed.ts",
+    "sanity-service": "tsx src/services/sanityService.ts",
+    "test-sanity": "tsx src/scripts/runSanityExample.ts"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@mozilla/readability": "^0.6.0",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
+    "@sanity/client": "^7.26.2",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsdom": "^30.0.1",
+    "jsonwebtoken": "^9.0.3",
+    "marked": "^18.0.9",
+    "node-cron": "^4.6.0",
+    "openai": "^7.4.0",
+    "p-retry": "^8.0.0",
+    "pg": "^8.23.0",
+    "prisma": "^7.9.1",
+    "puppeteer": "^25.5.0",
+    "xml2js": "^0.6.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/node-cron": "^3.0.11",
+    "@types/pg": "^8.21.0",
+    "@types/xml2js": "^0.4.14",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.11",
+    "typescript": "^7.0.2"
+  }
+}

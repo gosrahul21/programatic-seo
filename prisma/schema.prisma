@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  username     String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  projects     Project[]
+}
+
+model Project {
+  id              String   @id @default(uuid())
+  name            String
+  description     String?
+  domain          String?
+  businessContext String?
+  sanityProjectId String?
+  settings        String?  // JSON string
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+
+  competitors        Competitor[]
+  topicOpportunities TopicOpportunity[]
+  aiJobs             AIJob[]
+}
+
+model Competitor {
+  id               String   @id @default(uuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id])
+  url              String
+  domain           String?
+  title            String?
+  extractedContent String?
+  status           String   @default("PENDING")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  analysis         CompetitorAnalysis?
+}
+
+model CompetitorAnalysis {
+  id             String     @id @default(uuid())
+  competitorId   String     @unique
+  competitor     Competitor @relation(fields: [competitorId], references: [id])
+  mainTopic      String?
+  searchIntent   String?
+  audience       String?
+  entities       String?    // JSON array
+  concepts       String?    // JSON array
+  questions      String?    // JSON array
+  structure      String?    // JSON string
+  claims         String?    // JSON array
+  weaknesses     String?    // JSON array
+  contentGaps    String?    // JSON array
+  opportunities  String?    // JSON array
+  rawOutput      String?
+  status         String     @default("PENDING")
+
+  topicOpportunities TopicOpportunity[]
+}
+
+model TopicOpportunity {
+  id                      String   @id @default(uuid())
+  projectId               String
+  project                 Project  @relation(fields: [projectId], references: [id])
+  sourceAnalysisId        String?
+  sourceAnalysis          CompetitorAnalysis? @relation(fields: [sourceAnalysisId], references: [id])
+  topic                   String
+  type                    String?
+  audience                String?
+  searchIntent            String?
+  businessRelevance       String?
+  opportunityScore        Int?
+  competitionScore        Int?
+  contentOpportunityScore Int?
+  status                  String   @default("PENDING")
+
+  research TopicResearch?
+  brief    ContentBrief?
+  article  Article?
+}
+
+model TopicResearch {
+  id                String           @id @default(uuid())
+  topicId           String           @unique
+  topic             TopicOpportunity @relation(fields: [topicId], references: [id])
+  researchData      String?          // JSON
+  sources           String?          // JSON
+  searchQueries     String?          // JSON
+  groundingMetadata String?          // JSON
+  researchedAt      DateTime?
+  status            String           @default("PENDING")
+}
+
+model ContentBrief {
+  id            String           @id @default(uuid())
+  topicId       String           @unique
+  topic         TopicOpportunity @relation(fields: [topicId], references: [id])
+  title         String?
+  searchIntent  String?
+  audience      String?
+  outline       String?          // JSON
+  questions     String?          // JSON
+  entities      String?          // JSON
+  uniqueAngle   String?
+  internalLinks String?          // JSON
+  cta           String?
+  status        String           @default("PENDING")
+}
+
+model Article {
+  id           String           @id @default(uuid())
+  topicId      String           @unique
+  topic        TopicOpportunity @relation(fields: [topicId], references: [id])
+  briefId      String?
+  draft        String?
+  finalContent String?
+  status       String           @default("PENDING")
+  version      Int              @default(1)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  factCheck FactCheck?
+  seoData   SEOData?
+}
+
+model FactCheck {
+  id                String   @id @default(uuid())
+  articleId         String   @unique
+  article           Article  @relation(fields: [articleId], references: [id])
+  issues            String?  // JSON
+  verifiedClaims    String?  // JSON
+  unsupportedClaims String?  // JSON
+  corrections       String?  // JSON
+  sources           String?  // JSON
+  status            String   @default("PENDING")
+}
+
+model SEOData {
+  id                String   @id @default(uuid())
+  articleId         String   @unique
+  article           Article  @relation(fields: [articleId], references: [id])
+  title             String?
+  metaDescription   String?
+  slug              String?
+  ogTitle           String?
+  ogDescription     String?
+  primaryKeyword    String?
+  secondaryKeywords String?  // JSON
+  status            String   @default("PENDING")
+}
+
+model AIJob {
+  id               String   @id @default(uuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id])
+  requestId        String?
+  phase            String
+  provider         String
+  model            String
+  promptVersion    String?
+  inputTokenCount  Int      @default(0)
+  outputTokenCount Int      @default(0)
+  estimatedCost    Float    @default(0.0)
+  latencyMs        Int      @default(0)
+  input            String?
+  output           String?
+  status           String   @default("PENDING")
+  error            String?
+  retryCount       Int      @default(0)
+  startedAt        DateTime?
+  completedAt      DateTime?
+}

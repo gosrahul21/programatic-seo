@@ -1,0 +1,6 @@
+Sending request to /api/generate...
+Response: 202 {
+  message: 'Pipeline started asynchronously',
+  jobId: 'job_1786487666357',
+  statusEndpoint: '/api/jobs/job_1786487666357'
+}

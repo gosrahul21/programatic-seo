@@ -1,0 +1,36 @@
+1. Logging in...
+Login successful. Token: eyJhbGciOiJIUzI1NiIs...
+
+2. Creating a Project...
+Project created: {
+  id: '1e76e34a-38b8-489c-af17-81a179ac3b27',
+  name: 'TrueMind Labs Blog',
+  description: 'AI Consulting',
+  domain: 'truemindlabs.com',
+  businessContext: null,
+  settings: null,
+  createdAt: '2026-08-11T23:13:29.533Z',
+  updatedAt: '2026-08-11T23:13:29.533Z',
+  userId: '56e9658a-42f7-49a5-a278-894b36970396'
+}
+
+3. Adding a Competitor to the Project...
+Competitor added: {
+  message: 'Competitor added successfully',
+  competitor: {
+    id: '5081c03f-d3f2-473a-9ede-855a8e0ad69e',
+    projectId: '1e76e34a-38b8-489c-af17-81a179ac3b27',
+    url: 'https://hubspot.com/marketing',
+    domain: 'hubspot.com/marketing',
+    title: null,
+    extractedContent: null,
+    status: 'PENDING',
+    createdAt: '2026-08-11T23:13:30.826Z',
+    updatedAt: '2026-08-11T23:13:30.826Z'
+  }
+}
+
+4. Getting Topics for the Project...
+Found 0 topics.
+
+No topics yet. The background worker will generate them shortly if new blogs are found.

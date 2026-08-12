@@ -1,0 +1,19 @@
+◇ injected env (5) from .env // tip: ⌘ enable debugging { debug: true }
+Starting Phase 2 Test...
+
+--- Step 1: Ideation (Sub-niches) ---
+[Phase: IDEATE] Discovering sub-niches based on analysis analysis_1786481977456...
+[Observability] Job job_1786483947143 completed in 8337ms. Cost: $0.00050
+Ideation Success. Topic: undefined
+
+--- Step 2: Research ---
+[Phase: RESEARCH] Building Research Dossier with Google Search for topic topic_1786483947143...
+[Observability] Job job_1786483955483 completed in 34174ms. Cost: $0.00169
+Research Success. Research ID: research_1786483955483
+
+--- Step 3: Write Article ---
+[Phase: WRITE] Drafting original article using dossier research_1786483955483...
+[Observability] Job job_1786483989662 completed in 19995ms. Cost: $0.00034
+Write Success. Article ID: article_1786483989662
+
+Test results written to: C:\projects\programatic-seo\poc\test-phase2-post-bridge-output.json

@@ -1,0 +1,15 @@
+◇ injected env (5) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Starting Phase 1 Test for URL: https://www.post-bridge.com/blog/how-to-cross-post-to-multiple-platforms
+
+--- Step 1: Extraction ---
+[Phase: EXTRACT] Scraping competitor URL: https://www.post-bridge.com/blog/how-to-cross-post-to-multiple-platforms
+[Scraper] Launching Headless Chrome to fetch: https://www.post-bridge.com/blog/how-to-cross-post-to-multiple-platforms
+[Scraper] Successfully extracted 36483 characters from "How to Cross Post to Multiple Platforms (2026 Guide)"
+Extraction Success: How to Cross Post to Multiple Platforms (2026 Guide)
+
+--- Step 2: Analysis ---
+[Phase: ANALYSIS] Analyzing competitor structure and gaps for comp_1786481958093...
+[Observability] Job job_1786481977456 completed in 11661ms. Cost: $0.00052
+Analysis Success. ID: analysis_1786481977456
+
+Test results written to: C:\projects\programatic-seo\poc\test-phase1-post-bridge-output.json
