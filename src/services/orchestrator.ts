@@ -9,6 +9,7 @@ import { prisma } from '../db/prismaClient.js';
 import { analyzeCompetitorPrompt } from '../prompts/competitor/analyze.js';
 import { generateSubNichesPrompt } from '../prompts/topics/subniches.js';
 import { deepResearchPrompt } from '../prompts/research/deepResearch.js';
+import { createContentBriefPrompt } from '../prompts/content/brief.js';
 import { articleWriterPrompt } from '../prompts/content/writer.js';
 
 // ============================================================================
@@ -24,7 +25,7 @@ export interface CostConfig {
 const DEFAULT_COST_CONFIG: CostConfig = {
   analysis: { provider: 'gemini', model: 'gemini-2.5-flash-lite' },
   ideation: { provider: 'gemini', model: 'gemini-2.5-flash-lite' },
-  research: { provider: 'gemini', model: 'gemini-2.5-flash' },
+  research: { provider: 'gemini', model: 'gemini-2.5-flash-lite' },
   writing:  { provider: 'gemini', model: 'gemini-2.5-flash' }
 };
 
@@ -33,18 +34,24 @@ const DEFAULT_COST_CONFIG: CostConfig = {
 // ============================================================================
 
 export async function extractCompetitorUrl(projectId: string, competitorUrl: string) {
-  const competitorId = `comp_${Date.now()}`;
   try {
     console.log(`[Phase: EXTRACT] Scraping competitor URL: ${competitorUrl}`);
     const scraped = await pRetry(() => scrapeCompetitorBlog(competitorUrl), { retries: 2 });
     
-    // We already create Competitor in server.ts or we can upsert it here
-    await updateDbModel('Competitor', competitorId, { status: 'COMPLETED' });
+    // Create actual Competitor record in DB
+    const competitor = await prisma.competitor.create({
+      data: {
+        projectId,
+        url: competitorUrl,
+        title: scraped.title,
+        extractedContent: scraped.textContent.substring(0, 5000),
+        status: 'COMPLETED'
+      }
+    });
 
-    return { competitorId, title: scraped.title, content: scraped.textContent.substring(0, 5000) };
+    return { competitorId: competitor.id, title: scraped.title, content: scraped.textContent.substring(0, 5000) };
   } catch (error: any) {
     console.error(`[EXTRACT FAILED] ${error.message}`);
-    await updateDbModel('Competitor', competitorId, { status: 'FAILED', error: error.message });
     throw error;
   }
 }
@@ -98,14 +105,26 @@ export async function generateSubNiches(analysisId: string, projectId: string, c
   try {
     console.log(`[Phase: IDEATE] Discovering sub-niches based on analysis ${analysisId}...`);
     
-    let domainName = domainNameOverride;
-    if (!domainName) {
-      const proj = await prisma.project.findUnique({ where: { id: projectId } });
-      domainName = proj?.domain || "your-domain.com";
+    const analysis = await prisma.competitorAnalysis.findUnique({ where: { id: analysisId } });
+    let mainTopic = domainNameOverride;
+    
+    if (analysis && analysis.rawOutput) {
+      try {
+        const analysisData = JSON.parse(analysis.rawOutput);
+        mainTopic = analysisData.main_topic || mainTopic;
+      } catch (e) {
+        console.error("Failed to parse analysis rawOutput");
+      }
     }
-    const weaknesses = weaknessesOverride || "The competitor missed some core features and detailed explanations.";
 
-    const promptPayload = generateSubNichesPrompt(domainName, weaknesses);
+    const proj = await prisma.project.findUnique({ where: { id: projectId } });
+    if (!mainTopic) {
+      mainTopic = proj?.domain || "your-domain.com";
+    }
+    
+    const businessContext = proj?.description || proj?.name || "Programmatic SEO and Content Generation";
+
+    const promptPayload = generateSubNichesPrompt(mainTopic, businessContext);
     const { provider, model } = config.ideation;
 
     await startAiJob(aiJobId, projectId, 'IDEATE', provider, model, promptPayload.version, promptPayload.userPrompt);
@@ -128,6 +147,9 @@ export async function generateSubNiches(analysisId: string, projectId: string, c
           audience: opp.audience,
           searchIntent: opp.search_intent,
           businessRelevance: String(opp.business_relevance),
+          competitionScore: opp.competition_score || null,
+          contentOpportunityScore: opp.content_opportunity_score || null,
+          opportunityScore: opp.opportunity_score || null,
           status: 'PENDING'
         }
       });
@@ -166,16 +188,18 @@ export async function researchTopic(topicId: string, projectId: string, config =
       useSearchGrounding: true, 
     });
 
-    await finishAiJob(aiJobId, metrics, data.markdownContent);
+    const researchDataStr = JSON.stringify(data, null, 2);
+
+    await finishAiJob(aiJobId, metrics, researchDataStr);
 
     await createDbModel('TopicResearch', {
       id: researchId,
       topicId,
-      researchData: data.markdownContent,
+      researchData: researchDataStr,
       status: 'COMPLETED'
     });
 
-    return { researchId, researchData: data.markdownContent };
+    return { researchId, researchData: researchDataStr };
   } catch (error: any) {
     console.error(`[RESEARCH FAILED] ${error.message}`);
     await failAiJob(aiJobId, error.message);
@@ -184,21 +208,57 @@ export async function researchTopic(topicId: string, projectId: string, config =
   }
 }
 
-export async function generateArticle(topicId: string, researchId: string, projectId: string, config = DEFAULT_COST_CONFIG, topicTitleOverride?: string, researchDossierOverride?: string, businessContextOverride?: string) {
+export async function generateContentBrief(topicId: string, projectId: string, config = DEFAULT_COST_CONFIG, researchDossier: string) {
+  const briefId = `brief_${Date.now()}`;
+  let aiJobId = `job_${Date.now()}`;
+  try {
+    console.log(`[Phase: BRIEF] Generating Content Brief for topic ${topicId}...`);
+    
+    const promptPayload = createContentBriefPrompt(researchDossier);
+    const { provider, model } = config.research;
+
+    await startAiJob(aiJobId, projectId, 'RESEARCH', provider, model, promptPayload.version, promptPayload.userPrompt);
+
+    const { data, metrics } = await generateContent({
+      promptPayload,
+      provider,
+      modelOverride: model,
+      expectJson: false
+    });
+
+    const briefText = data;
+
+    await finishAiJob(aiJobId, metrics, briefText);
+
+    await createDbModel('ContentBrief', {
+      id: briefId,
+      topicId,
+      outline: briefText,
+      status: 'COMPLETED'
+    });
+
+    return { briefId, briefData: briefText };
+  } catch (error: any) {
+    console.error(`[BRIEF FAILED] ${error.message}`);
+    await failAiJob(aiJobId, error.message);
+    await updateDbModel('ContentBrief', briefId, { status: 'FAILED', error: error.message });
+    throw error;
+  }
+}
+
+export async function generateArticle(topicId: string, researchId: string, projectId: string, config = DEFAULT_COST_CONFIG, contentBrief: string, researchDossier: string, businessContextOverride?: string) {
   const articleId = `article_${Date.now()}`;
   let aiJobId = `job_${Date.now()}`;
   try {
     console.log(`[Phase: WRITE] Drafting original article using dossier ${researchId}...`);
     
-    const topicTitle = topicTitleOverride || "Comprehensive Guide to the topic";
-    const researchDossier = researchDossierOverride || "Fact 1: X is Y. Fact 2: A is B.";
     let businessContext = businessContextOverride;
     if (!businessContext) {
       const proj = await prisma.project.findUnique({ where: { id: projectId } });
       businessContext = proj?.description || proj?.name || "A specialized company in this industry.";
     }
 
-    const promptPayload = articleWriterPrompt(topicTitle, researchDossier, businessContext);
+    const promptPayload = articleWriterPrompt(contentBrief, researchDossier, businessContext);
     const { provider, model } = config.writing;
 
     await startAiJob(aiJobId, projectId, 'WRITE', provider, model, promptPayload.version, promptPayload.userPrompt);
@@ -283,44 +343,56 @@ export interface PipelineArgs {
   imageProvider?: ImageProvider;
   topicOverride?: string;
   sanityProjectId: string;
+  topicId?: string;
 }
 
 export async function runPipeline(args: PipelineArgs) {
-  const { jobId, projectId, competitorUrl, imageStyle = 'photorealistic', imageProvider = 'gemini', topicOverride, sanityProjectId } = args;
+  const { jobId, projectId, competitorUrl, imageStyle = 'photorealistic', imageProvider = 'gemini', topicOverride, sanityProjectId, topicId: providedTopicId } = args;
   
   console.log(`[Pipeline] Starting pipeline for job: ${jobId}, project: ${projectId}`);
   
   try {
-    // Phase 1: Extract & Analyze
-    console.log(`[Pipeline] Phase 1: Extract & Analyze`);
-    const extractResult = await extractCompetitorUrl(projectId, competitorUrl);
-    const analysisResult = await analyzeCompetitor(extractResult.competitorId, projectId, extractResult.content);
-
-    // Phase 2: Ideate, Research, Write
-    console.log(`[Pipeline] Phase 2: Ideate, Research, Write`);
-    const subNichesResult = await generateSubNiches(analysisResult.analysisId, projectId);
-    
-    const opportunities = subNichesResult.topicData?.opportunities;
-    if (!opportunities || opportunities.length === 0) throw new Error("No topics generated");
-    
-    const selectedTopic = opportunities[0];
-    console.log(`[Pipeline] Selected Topic: ${selectedTopic.topic}`);
-
     const project = await prisma.project.findUnique({ where: { id: projectId } });
     const businessContext = project?.description || project?.name || "Programmatic SEO and AI Content System";
 
-    const researchResult = await researchTopic(subNichesResult.topicId, projectId, DEFAULT_COST_CONFIG, selectedTopic.topic, businessContext);
+    let finalTopic = topicOverride || "";
+    let topicId = providedTopicId || `topic_${Date.now()}`;
+
+    if (!topicOverride) {
+      // Phase 1: Extract & Analyze
+      console.log(`[Pipeline] Phase 1: Extract & Analyze`);
+      const extractResult = await extractCompetitorUrl(projectId, competitorUrl);
+      const analysisResult = await analyzeCompetitor(extractResult.competitorId, projectId, extractResult.content);
+
+      // Phase 2: Ideate
+      console.log(`[Pipeline] Phase 2: Ideate`);
+      const subNichesResult = await generateSubNiches(analysisResult.analysisId, projectId);
+      
+      const opportunities = subNichesResult.topicData?.opportunities;
+      if (!opportunities || opportunities.length === 0) throw new Error("No topics generated");
+      
+      finalTopic = opportunities[0].topic;
+      topicId = subNichesResult.topicId;
+    }
+
+    console.log(`[Pipeline] Selected Topic: ${finalTopic}`);
+
+    // Phase 2.5: Research, Brief & Write
+    console.log(`[Pipeline] Phase 2.5: Research, Brief & Write`);
+    const researchResult = await researchTopic(topicId, projectId, DEFAULT_COST_CONFIG, finalTopic, businessContext);
     
-    const articleResult = await generateArticle(subNichesResult.topicId, researchResult.researchId, projectId, DEFAULT_COST_CONFIG, selectedTopic.topic, researchResult.researchData, businessContext);
+    const briefResult = await generateContentBrief(topicId, projectId, DEFAULT_COST_CONFIG, researchResult.researchData);
+
+    const articleResult = await generateArticle(topicId, researchResult.researchId, projectId, DEFAULT_COST_CONFIG, briefResult.briefData, researchResult.researchData, businessContext);
 
     // Phase 3: Cover Image and Publishing
     console.log(`[Pipeline] Phase 3: Cover Image and Publishing`);
     
-    const imagePrompt = `A high quality blog cover image representing: ${selectedTopic.topic}`;
+    const imagePrompt = `A high quality blog cover image representing: ${finalTopic}`;
     const imageBuffer = await generateImage({ prompt: imagePrompt, style: imageStyle, provider: imageProvider });
     const uploadedImage = await uploadImage(imageBuffer, `cover-${Date.now()}.png`, sanityProjectId);
     
-    const title = articleResult.generatedArticle.title || selectedTopic.topic;
+    const title = articleResult.generatedArticle.title || finalTopic;
     console.log(`[Pipeline] Parsing markdown for: "${title}"...`);
     const blocks = parseMarkdownToBlocks(articleResult.generatedArticle.markdownContent);
 
@@ -370,8 +442,22 @@ export async function runPipeline(args: PipelineArgs) {
     }, sanityProjectId);
 
     console.log(`\n[Pipeline] Success! Draft uploaded as post ID: ${post._id}`);
+    
+    if (providedTopicId) {
+      await prisma.topicOpportunity.update({
+        where: { id: providedTopicId },
+        data: { status: 'BLOG_CREATED' }
+      }).catch(e => console.error("Failed to update topic status:", e));
+    }
+    
     return post._id;
   } catch (error) {
     console.error(`[Pipeline] Failed:`, error);
+    if (args.topicId) {
+      await prisma.topicOpportunity.update({
+        where: { id: args.topicId },
+        data: { status: 'FAILED' }
+      }).catch(e => console.error("Failed to update topic status to FAILED:", e));
+    }
   }
 }

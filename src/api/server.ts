@@ -1,12 +1,14 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
-import { runPipeline } from '../services/orchestrator.js';
+import { runPipeline, extractCompetitorUrl, analyzeCompetitor, generateSubNiches } from '../services/orchestrator.js';
 import dotenv from 'dotenv';
 import { ImageProvider, ImageStyle } from '../services/imageService.js';
 import { authRouter } from './auth.js';
 import { prisma } from '../db/prismaClient.js';
-import { startScheduler } from '../workers/scheduler.js';
+import { startScheduler, runWorkerProcess } from '../workers/scheduler.js';
+import { detectNewBlogsForDomain } from '../services/diffDetectorService.js';
+import { TelegramService } from '../services/telegramService.js';
 
 dotenv.config();
 
@@ -51,6 +53,11 @@ app.get('/api/projects', authenticateToken, async (req: Request, res: Response) 
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
+});
+
+app.get('/api/debug/blogs', async (req, res) => {
+  const blogs = await prisma.competitorBlog.findMany({ select: { url: true } });
+  res.json(blogs);
 });
 
 app.post('/api/projects', authenticateToken, async (req: Request, res: Response): Promise<void> => {
@@ -155,11 +162,30 @@ app.post('/api/settings', authenticateToken, async (req: Request, res: Response)
   }
 });
 
+app.put('/api/settings/telegram', authenticateToken, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.user.userId;
+    const { telegramBotToken, telegramChatId } = req.body;
+    await prisma.user.update({
+      where: { id: userId },
+      data: { telegramBotToken, telegramChatId }
+    });
+    res.json({ message: 'Telegram settings updated' });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Competitors endpoints
 app.get('/api/projects/:projectId/competitors', authenticateToken, async (req: Request, res: Response) => {
   try {
     const { projectId } = req.params;
-    const comps = await prisma.competitor.findMany({ where: { projectId } });
+    const comps = await prisma.competitor.findMany({ 
+      where: { 
+        projectId,
+        domain: { not: null }
+      } 
+    });
     res.json(comps);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -169,7 +195,7 @@ app.get('/api/projects/:projectId/competitors', authenticateToken, async (req: R
 app.post('/api/projects/:projectId/competitors', authenticateToken, async (req: Request, res: Response): Promise<void> => {
   try {
     const { projectId } = req.params;
-    const { domain } = req.body;
+    const { domain, monitoredPaths } = req.body;
     if (!domain) {
       res.status(400).json({ error: 'domain is required' });
       return;
@@ -186,9 +212,109 @@ app.post('/api/projects/:projectId/competitors', authenticateToken, async (req: 
         projectId,
         url: `https://${domain}`,
         domain,
+        monitoredPaths: monitoredPaths || undefined,
       }
     });
+
+    // Trigger the background worker immediately for a better POC UX
+    runWorkerProcess().catch(err => console.error('[Worker Trigger Failed]', err));
+
     res.json({ message: 'Competitor added successfully', competitor });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/projects/:projectId/competitors/:competitorId', authenticateToken, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { competitorId } = req.params;
+    const { monitoredPaths } = req.body;
+    const competitor = await prisma.competitor.update({
+      where: { id: competitorId },
+      data: { monitoredPaths },
+    });
+    res.json({ message: 'Competitor updated successfully', competitor });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/projects/:projectId/competitors/:competitorId/blogs', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const { competitorId } = req.params;
+    const blogs = await prisma.competitorBlog.findMany({
+      where: { competitorId },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.json(blogs);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/projects/:projectId/competitors/:competitorId/search-blogs', authenticateToken, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { competitorId } = req.params;
+    const userId = req.user.userId;
+    
+    const competitor = await prisma.competitor.findUnique({ where: { id: competitorId } });
+    if (!competitor) {
+      res.status(404).json({ error: 'Competitor not found' });
+      return;
+    }
+    
+    const domain = competitor.domain || new URL(competitor.url).hostname;
+    console.log(`[search-blogs] Calling detectNewBlogsForDomain with domain: ${domain}, competitorId: ${competitorId}`);
+    const result = await detectNewBlogsForDomain(domain, competitorId);
+    console.log(`[search-blogs] detectNewBlogsForDomain returned. result:`, result ? 'exists' : 'null');
+    
+    // Check if telegram notifications are configured
+    console.log(`[search-blogs] Fetching user for telegram notification...`);
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    console.log(`[search-blogs] User fetched. Telegram config: botToken=${!!user?.telegramBotToken}, chatId=${!!user?.telegramChatId}`);
+    
+    if (user?.telegramBotToken && user?.telegramChatId && result && result.newBlogs.length > 0) {
+      console.log(`[search-blogs] Sending telegram notification for ${result.newBlogs.length} blogs...`);
+      const message = `🔍 <b>New Blogs Found for ${domain}</b>\n\n` + 
+        result.newBlogs.map(b => `• <a href="${b.url}">${b.title || 'Link'}</a>`).join('\n');
+      
+      await TelegramService.sendMessage(user.telegramBotToken, user.telegramChatId, message);
+    }
+    
+    res.json({ message: 'Search complete', result });
+  } catch (err: any) {
+    console.error(`[search-blogs] FATAL ERROR:`, err);
+    res.status(500).json({ error: err.message, stack: err.stack });
+  }
+});
+
+app.post('/api/projects/:projectId/competitors/:competitorId/blogs/:blogId/process', authenticateToken, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { projectId, blogId } = req.params;
+    
+    const blog = await prisma.competitorBlog.findUnique({ where: { id: blogId } });
+    if (!blog) {
+      res.status(404).json({ error: 'Blog not found' });
+      return;
+    }
+    
+    // Process asynchronously
+    (async () => {
+       try {
+         const extractResult = await extractCompetitorUrl(projectId, blog.url);
+         const analysisResult = await analyzeCompetitor(extractResult.competitorId, projectId, extractResult.content);
+         await generateSubNiches(analysisResult.analysisId, projectId);
+         
+         await prisma.competitorBlog.update({
+           where: { id: blogId },
+           data: { isProcessed: true }
+         });
+       } catch (err) {
+         console.error(`[Manual Process] Failed for ${blog.url}:`, err);
+       }
+    })();
+    
+    res.json({ message: 'Blog processing started' });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -203,6 +329,32 @@ app.get('/api/projects/:projectId/topics', authenticateToken, async (req: Reques
       orderBy: { opportunityScore: 'desc' }
     });
     res.json(topics);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/projects/:projectId/topics', authenticateToken, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { projectId } = req.params;
+    const { topic, audience, searchIntent } = req.body;
+    
+    if (!topic) {
+      res.status(400).json({ error: 'Topic is required' });
+      return;
+    }
+    
+    const newTopic = await prisma.topicOpportunity.create({
+      data: {
+        projectId,
+        topic,
+        audience: audience || 'General',
+        searchIntent: searchIntent || 'Informational',
+        status: 'PENDING',
+        opportunityScore: 100 // Manual topics are high priority
+      }
+    });
+    res.json(newTopic);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -231,12 +383,13 @@ app.post('/api/topics/:topicId/generate', authenticateToken, async (req: Request
       imageStyle: 'photorealistic',
       imageProvider: 'gemini',
       topicOverride: topic.topic, 
-      sanityProjectId: topic.project.sanityProjectId
+      sanityProjectId: topic.project.sanityProjectId,
+      topicId: topicId
     }).catch(console.error);
 
     await prisma.topicOpportunity.update({
       where: { id: topicId },
-      data: { status: 'BLOG_CREATED' }
+      data: { status: 'IN_PROGRESS' }
     });
 
     res.json({ message: 'Blog generation triggered for topic', jobId });

@@ -17,6 +17,9 @@ export const generateSubNichesPrompt = (
       "business_relevance": 0,
       "search_intent": "",
       "content_type": "",
+      "competition_score": 0,
+      "content_opportunity_score": 0,
+      "opportunity_score": 0,
       "reason": ""
     }
   ]
@@ -44,6 +47,9 @@ For every opportunity provide:
 - relationship to parent topic
 - user problem
 - business relevance from 1-10
+- competition score (1-10, where 10 is lowest competition)
+- content opportunity score (1-10)
+- overall opportunity score (1-100)
 - likely search intent
 - suggested content type
 - why the topic could be valuable

@@ -7,11 +7,13 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(uuid())
-  username     String    @unique
-  passwordHash String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id               String    @id @default(uuid())
+  username         String    @unique
+  passwordHash     String
+  telegramBotToken String?
+  telegramChatId   String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   projects     Project[]
 }
@@ -43,11 +45,24 @@ model Competitor {
   domain           String?
   title            String?
   extractedContent String?
+  monitoredPaths   String?  @default("/blog,/news,/tools,/insights,/articles")
   status           String   @default("PENDING")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   analysis         CompetitorAnalysis?
+  blogs            CompetitorBlog[]
+}
+
+model CompetitorBlog {
+  id           String     @id @default(uuid())
+  competitorId String
+  competitor   Competitor @relation(fields: [competitorId], references: [id])
+  url          String
+  title        String?
+  publishedAt  DateTime?
+  isProcessed  Boolean    @default(false)
+  createdAt    DateTime   @default(now())
 }
 
 model CompetitorAnalysis {

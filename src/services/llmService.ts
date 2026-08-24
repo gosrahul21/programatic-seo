@@ -24,6 +24,7 @@ export interface GenerationOptions {
   provider?: LLMProvider;
   modelOverride?: string;
   useSearchGrounding?: boolean;
+  expectJson?: boolean;
 }
 
 export interface ObservabilityMetrics {
@@ -62,10 +63,32 @@ function calculateEstimatedCost(model: string, inputTokens: number, outputTokens
   return (inputTokens / 1_000_000) * inputPricePerM + (outputTokens / 1_000_000) * outputPricePerM;
 }
 
+let lastRequestTime = 0;
+const MIN_DELAY_MS = 30000; // 30 seconds between requests (2 per minute)
+let rateLimitPromise = Promise.resolve();
+
+async function enforceRateLimit() {
+  const waitPromise = rateLimitPromise.then(async () => {
+    const now = Date.now();
+    const timeSinceLastRequest = now - lastRequestTime;
+    if (timeSinceLastRequest < MIN_DELAY_MS && lastRequestTime !== 0) {
+      const waitTime = MIN_DELAY_MS - timeSinceLastRequest;
+      console.log(`[Rate Limit] Pausing for ${waitTime}ms to respect 2 requests/min quota...`);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+    }
+    lastRequestTime = Date.now();
+  });
+  
+  rateLimitPromise = waitPromise.catch(() => {});
+  await waitPromise;
+}
+
 /**
  * Main content generation orchestration function with automatic retries and observability tracking.
  */
 export async function generateContent(options: GenerationOptions): Promise<GenerationResult> {
+  await enforceRateLimit();
+  
   const provider = options.provider || 'gemini';
   let retryCount = 0;
 
@@ -107,10 +130,12 @@ async function generateWithGemini(options: GenerationOptions): Promise<Generatio
   
   const modelOptions: any = {
     model: modelName,
-    generationConfig: {},
+    generationConfig: {
+      maxOutputTokens: 8192,
+    },
   };
 
-  if (!useSearchGrounding) {
+  if (!useSearchGrounding && options.expectJson !== false) {
     modelOptions.generationConfig.responseMimeType = "application/json";
   }
 
@@ -127,6 +152,11 @@ async function generateWithGemini(options: GenerationOptions): Promise<Generatio
   const startTime = Date.now();
   
   try {
+    console.log(`\n--- [LLM Request] ---`);
+    console.log(`Model: ${modelName}`);
+    console.log(`Prompt Preview: ${promptPayload.userPrompt.substring(0, 300)}...`);
+    console.log(`---------------------\n`);
+
     const result = await model.generateContent(promptPayload.userPrompt);
     const latencyMs = Date.now() - startTime;
     
@@ -139,6 +169,25 @@ async function generateWithGemini(options: GenerationOptions): Promise<Generatio
     const estimatedCost = calculateEstimatedCost(modelName, inputTokenCount, outputTokenCount);
 
     let text = result.response.text();
+    
+    console.log(`\n--- [LLM Response] ---`);
+    console.log(`Tokens: ${inputTokenCount} in, ${outputTokenCount} out`);
+    console.log(`Text Preview: ${text.substring(0, 300)}...`);
+    console.log(`----------------------\n`);
+
+    if (options.expectJson === false) {
+      return {
+        data: text,
+        metrics: {
+          inputTokenCount,
+          outputTokenCount,
+          estimatedCost,
+          latencyMs,
+          retryCount: 0
+        }
+      };
+    }
+
     text = text.replace(/^```(json)?\n?/, '').replace(/\n?```$/, '').trim();
     
     try {

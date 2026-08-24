@@ -67,7 +67,7 @@ Do not copy competitor article wording.
 
 Do not use a competitor article as the authority for factual claims when a primary source is available.
 
-Return a structured research dossier.
+Return a structured research dossier. IMPORTANT: Limit all arrays (key_findings, facts, etc.) to a MAXIMUM of 10 items each to keep the response concise.
 
 For every important fact include:
 - claim
